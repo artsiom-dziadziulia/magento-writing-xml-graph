@@ -122,6 +122,8 @@ def module_wiring(module: str, project: str | None = None) -> str:
     name = module.strip()
     if name.startswith("Aheadworks_"):
         name = name[len("Aheadworks_") :]
+    elif name.startswith("Magento_"):
+        name = name[len("Magento_") :]
     if name not in idx.modules:
         return _dumps(
             {

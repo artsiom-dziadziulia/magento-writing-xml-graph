@@ -12,7 +12,12 @@ from typing import Any
 
 from .parsers import area_from_path, parse_di, parse_events, parse_routes, parse_webapi
 
-_CACHE_DIR = Path.home() / ".cache" / "magento-wiring-mcp"
+# Prefer MAGENTO_WIRING_CACHE_DIR (Compose should mount a host volume here) so
+# multi-project registry survives gateway recreate; else ~/.cache/...
+_CACHE_DIR = Path(
+    os.environ.get("MAGENTO_WIRING_CACHE_DIR")
+    or (Path.home() / ".cache" / "magento-wiring-mcp")
+).expanduser()
 _REGISTRY_PATH = _CACHE_DIR / "projects.json"
 _NAME_SAFE = re.compile(r"[^A-Za-z0-9._-]+")
 
@@ -310,6 +315,8 @@ def filter_module(rows: list[dict[str, Any]], module: str | None) -> list[dict[s
     needle = module.strip()
     if needle.startswith("Aheadworks_"):
         needle = needle[len("Aheadworks_") :]
+    elif needle.startswith("Magento_"):
+        needle = needle[len("Magento_") :]
     return [r for r in rows if r.get("module") == needle]
 
 
